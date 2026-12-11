@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIGMA SERVER HOST — CYBERNETIC CORE V6</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0d1526;
+      --card: #111c33;
+      --border: #1e325c;
+      --cyan: #22d3ee;
+      --green: #10b981;
+      --red: #f43f5e;
+      --amber: #f59e0b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, monospace, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #0f1c36 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 14px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .sub {
+      font-size: 10px;
+      color: var(--cyan);
+      letter-spacing: 1.4px;
+      margin-top: 2px;
+    }
+
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      background: rgba(244, 63, 94, 0.14);
+      color: #fda4af;
+      cursor: pointer;
+    }
+
+    .pill.online {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+    }
+
+    .launch-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #6366f1, #22d3ee);
+      color: #06101d;
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+    }
+
+    .log-box {
+      margin-top: 12px;
+      background: #050811;
+      border: 1px solid #1a2847;
+      border-radius: 8px;
+      padding: 10px;
+      min-height: 95px;
+      max-height: 160px;
+      overflow-y: auto;
+      font-size: 11px;
+      line-height: 1.5;
+      color: #cbd5e1;
+    }
+
+    textarea.fallback-box {
+      width: 100%;
+      margin-top: 8px;
+      height: 78px;
+      background: #050811;
+      color: #6ee7b7;
+      border: 1px solid #1e325c;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 11px;
+      font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="panel">
+      <div class="top-bar">
+        <div>
+          <div class="title">SIGMA SERVER HOST</div>
+          <div class="sub">CYBERNETIC CORE V6 — CSP SAFE MODE</div>
+        </div>
+        <button id="toggleBtn" class="pill" onclick="toggleHost()">● OFFLINE</button>
+      </div>
+
+      <button class="launch-btn" onclick="copyConfigAndPrepareLaunch()">
+        ⚡ COPY LOCALCONFIG & PREPARE SIGMA LAUNCH
+      </button>
+
+      <textarea id="configOutput" class="fallback-box" readonly></textarea>
+      <div id="logBox" class="log-box">[READY] CSP-safe mode active. No blocked intent:// navigation will trigger.</div>
+    </div>
+  </div>
+
+  <script>
+    let online = false;
+
+    function log(msg) {
+      const box = document.getElementById("logBox");
+      const t = new Date().toLocaleTimeString();
+      box.innerHTML += `<div>[${t}] ${msg}</div>`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function buildConfig() {
+      return JSON.stringify({
+        host: "127.0.0.1",
+        status: online ? "ONLINE" : "OFFLINE",
+        package: "com.studioarm.sigma",
+        ports: {
+          http_bootstrap: 3000,
+          tcp_matchmaker: 10300,
+          tcp_presence: 10301,
+          udp_game_engine: 10200
+        }
+      }, null, 2);
+    }
+
+    function toggleHost() {
+      online = !online;
+      const btn = document.getElementById("toggleBtn");
+      btn.textContent = online ? "● ONLINE" : "● OFFLINE";
+      btn.classList.toggle("online", online);
+      log(online ? "Host set to ONLINE (127.0.0.1)." : "Host set to OFFLINE.");
+    }
+
+    function copyConfigAndPrepareLaunch() {
+      const jsonText = buildConfig();
+      const ta = document.getElementById("configOutput");
+      ta.value = jsonText;
+      ta.select();
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(jsonText)
+          .then(() => log("Copied localconfig.json to clipboard."))
+          .catch(() => {
+            document.execCommand("copy");
+            log("Copied localconfig.json via fallback copy.");
+          });
+      } else {
+        try {
+          document.execCommand("copy");
+          log("Copied localconfig.json via fallback copy.");
+        } catch (e) {
+          log("Select text in box above to copy manually.");
+        }
+      }
+
+      log("CSP block avoided: open com.studioarm.sigma from your launcher or external browser.");
+    }
+
+    document.getElementById("configOutput").value = buildConfig();
+  </script>
+</body>
+</html>
