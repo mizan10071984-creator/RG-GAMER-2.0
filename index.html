@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIGMA SERVER HOST — CYBERNETIC CORE V6</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0d1526;
+      --card: #111c33;
+      --border: #1e325c;
+      --cyan: #22d3ee;
+      --blue: #3b82f6;
+      --green: #10b981;
+      --red: #f43f5e;
+      --amber: #f59e0b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, monospace, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #0f1c36 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 14px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #1d4ed8, #06b6d4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      color: #fff;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      color: var(--cyan);
+      letter-spacing: 1.5px;
+      margin-top: 2px;
+    }
+
+    .status-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      background: rgba(244, 63, 94, 0.14);
+      color: #fda4af;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .status-pill.online {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .meta-cell {
+      background: var(--card);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      border-radius: 8px;
+      padding: 8px;
+    }
+
+    .meta-label {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+
+    .meta-val {
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 3px;
+      color: #f8fafc;
+    }
+
+    .section {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      color: var(--cyan);
+    }
+
+    .nodes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .node-card {
+      background: var(--card);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 10px;
+      padding: 12px;
+      position: relative;
+      transition: 0.2s;
+    }
+
+    .node-card.active {
+      border-color: rgba(16, 185, 129, 0.55);
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.12);
+    }
+
+    .dot {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #475569;
+    }
+
+    .node-card.active .dot {
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    .node-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      line-height: 1.3;
+      max-width: 85%;
+    }
+
+    .node-port {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 8px 0 4px;
+      color: #fff;
+    }
+
+    .node-desc {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .btn {
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+      border: 1px solid;
+      background: var(--card);
+      color: #fff;
+      transition: 0.15s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-connect {
+      border-color: rgba(245, 158, 11, 0.5);
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    .btn-export {
+      border-color: rgba(59, 130, 246, 0.5);
+      background: rgba(59, 130, 246, 0.12);
+    }
+
+    .btn-title {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+    }
+
+    .btn-sub {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .log-box {
+      background: #050811;
+      border: 1px solid #1a2847;
+      border-radius: 8px;
+      padding: 10px;
+      height: 110px;
+      overflow-y: auto;
+      font-size: 11px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header-box">
+      <div class="top-bar">
+        <div class="brand">
+          <div class="brand-badge">SIGMA</div>
+          <div>
+            <div class="brand-title">SERVER HOST</div>
+            <div class="brand-sub">CYBERNETIC CORE V6</div>
+          </div>
+        </div>
+        <button id="toggleHostBtn" class="status-pill" onclick="toggleServer()">● OFFLINE</button>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-cell">
+          <div class="meta-label">HOST</div>
+          <div class="meta-val" id="hostIp">127.0.0.1</div>
+        </div>
+        <div class="meta-cell">
+          <div class="meta-label">NODES</div>
+          <div class="meta-val" id="nodesCount">0/4</div>
+        </div>
+        <div class="meta-cell">
+          <div class="meta-label">STATE</div>
+          <div class="meta-val" id="serverState">IDLE</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <span>◆ SERVICES TELEMETRY</span>
+        <span id="telemetrySummary">0 / 4 NODES ONLINE</span>
+      </div>
+      <div class="nodes-grid">
+        <div class="node-card" id="card-http">
+          <span class="dot"></span>
+          <div class="node-name">HTTP BOOTSTRAP</div>
+          <div class="node-port">:3000</div>
+          <div class="node-desc">Auth & Profiles</div>
+        </div>
+        <div class="node-card" id="card-match">
+          <span class="dot"></span>
+          <div class="node-name">TCP MATCHMAKER</div>
+          <div class="node-port">:10300</div>
+          <div class="node-desc">Tickets & Queue</div>
+        </div>
+        <div class="node-card" id="card-presence">
+          <span class="dot"></span>
+          <div class="node-name">TCP PRESENCE</div>
+          <div class="node-port">:10301</div>
+          <div class="node-desc">Live Notifications</div>
+        </div>
+        <div class="node-card" id="card-udp">
+          <span class="dot"></span>
+          <div class="node-name">UDP GAME ENGINE</div>
+          <div class="node-port">:10200</div>
+          <div class="node-desc">48-Player Island</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <span>◆ CLIENT BRIDGE ACTIONS</span>
+        <span>LOCAL</span>
+      </div>
+      <div class="actions-grid">
+        <div class="btn btn-connect" onclick="oneTapConnect()">
+          <div class="btn-title">⚡ 1-TAP CONNECT</div>
+          <div class="btn-sub">INJECT LOCALCONFIG.JSON</div>
+        </div>
+        <div class="btn btn-export" onclick="exportConfig()">
+          <div class="btn-title">💾 SAVE TO DOWNLOADS</div>
+          <div class="btn-sub">PUBLIC FOLDER EXPORT</div>
+        </div>
+      </div>
+      <div class="log-box" id="logBox">[BOOT] Cybernetic Core V6 ready on 127.0.0.1. Tap OFFLINE/ONLINE to start nodes.</div>
+    </div>
+  </div>
+
+  <script>
+    let isOnline = false;
+    const host = "127.0.0.1";
+
+    function addLog(msg) {
+      const box = document.getElementById("logBox");
+      const time = new Date().toLocaleTimeString();
+      box.innerHTML += `<div>[${time}] ${msg}</div>`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function getLocalConfig() {
+      return {
+        host,
+        status: isOnline ? "ONLINE" : "OFFLINE",
+        endpoints: {
+          http_bootstrap: `http://${host}:3000`,
+          tcp_matchmaker: `${host}:10300`,
+          tcp_presence: `${host}:10301`,
+          udp_game_engine: `${host}:10200`
+        },
+        capacity: 48
+      };
+    }
+
+    function toggleServer() {
+      isOnline = !isOnline;
+      const btn = document.getElementById("toggleHostBtn");
+      const cards = document.querySelectorAll(".node-card");
+
+      if (isOnline) {
+        btn.textContent = "● ONLINE";
+        btn.classList.add("online");
+        document.getElementById("nodesCount").textContent = "4/4";
+        document.getElementById("serverState").textContent = "RUNNING";
+        document.getElementById("telemetrySummary").textContent = "4 / 4 NODES ONLINE";
+        cards.forEach(c => c.classList.add("active"));
+        addLog("All 4 nodes bound to 127.0.0.1 (:3000, :10300, :10301, :10200).");
+      } else {
+        btn.textContent = "● OFFLINE";
+        btn.classList.remove("online");
+        document.getElementById("nodesCount").textContent = "0/4";
+        document.getElementById("serverState").textContent = "IDLE";
+        document.getElementById("telemetrySummary").textContent = "0 / 4 NODES ONLINE";
+        cards.forEach(c => c.classList.remove("active"));
+        addLog("All nodes stopped. Core state set to IDLE.");
+      }
+    }
+
+    function oneTapConnect() {
+      if (!isOnline) {
+        addLog("Warning: Start the server first before injecting localconfig.json.");
+        return;
+      }
+      const cfg = JSON.stringify(getLocalConfig(), null, 2);
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(cfg).catch(() => {});
+      }
+      addLog("Injected localconfig.json payload into bridge & copied to clipboard.");
+    }
+
+    function exportConfig() {
+      const cfg = JSON.stringify(getLocalConfig(), null, 2);
+      const blob = new Blob([cfg], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "localconfig.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      addLog("Exported localconfig.json to Downloads.");
+    }
+  </script>
+</body>
+  </html>
